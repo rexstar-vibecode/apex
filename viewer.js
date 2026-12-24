@@ -1,0 +1,180 @@
+'use strict';
+function viewer(car){
+ const id=car.id,hasHood=id==='r34'||id==='supra',startDist=hasHood?6.98:id==='s'?7.42:id==='g'?7.64:id==='i8'?7.16:6.91;
+ const actionText=open=>hasHood?(open?'Закрыть капот':'Открыть капот'):id==='s'?(open?'Выключить фары':'Включить фары'):id==='g'?(open?'Закрыть багажник':'Открыть багажник'):id==='i8'?(open?'Закрыть двери':'Открыть двери'):id==='nsx'?(open?'Спрятать фары':'Поднять фары'):(open?'Закрыть DRS':'Открыть DRS');
+ const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319'}[id],id==='g'?'#61666f':'#24262b',id==='r34'?'#d5241d':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
+ const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[id==='g'?'Чёрный':id==='r34'?'Синий':id==='supra'?'Оранжевый':'Исходный цвет','Графитовый',id==='r34'?'Красный':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
+ main.innerHTML=`<section class="viewer">
+ <div class="top wrap"><div>${crumbs(car.name,'brand/'+car.slug,car.brand)}<h1>${car.name}</h1><div class="sub">${kind(car)} модель · ${car.code}</div></div>${heart(car)}</div>
+ <div class="stage"><div class="poster">${img(car)}</div><canvas id="car" tabindex="0" aria-label="Вращение машины мышью, касанием или клавишами со стрелками"></canvas>
+ <div class="zooms"><button class="round" id="plus" aria-label="Приблизить">${ico('plus')}</button><button class="round" id="minus" aria-label="Отдалить">${ico('minus')}</button><button class="round" id="home" aria-label="Исходный ракурс" title="Исходный ракурс">${ico('reset')}</button></div></div>
+ <div class="bottom"><div id="tools" hidden><div class="paints">${colors.map((v,i)=>`<button aria-label="${labels[i]}" title="${labels[i]}" id="paint${i}" style="--swatch:${v}" aria-pressed="${i===0}"></button>`).join('')}</div>
+ <div class="switches"><button id="spin" aria-pressed="false">${ico('play')}Вращать</button>${car.full?`<button id="lamps" aria-pressed="false">${actionText(false)}</button>`:''}</div></div>
+ <div id="hint" role="status">Загружаю 3D-модель…</div></div></section>`;
+ const c=by('car'),spin=by('spin'),lamps=by('lamps'),hint=by('hint'),panel=by('tools'),wrap=main.firstChild;
+ const ctrl=new AbortController(),signal=ctrl.signal;
+ let stop=()=>{},raf=0,g;
+ async function launch(){
+ g=c.getContext('webgl',{antialias:true,alpha:false,depth:true});
+ if(!g||!window.DecompressionStream)throw Error(g?'Decompression':'No WebGL');
+ const [spec,file]=await Promise.all(['json','gz'].map(ext=>fetch('models/'+id+'.'+ext,{signal})));
+ if(!spec.ok||!file.ok)throw Error('Mesh');
+ const [groups,materials,vert,frag]=await spec.json();
+ let data=new Uint8Array(await file.arrayBuffer());
+ if(data[0]===31&&data[1]===139)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ if(signal.aborted)return;
+  const pr=g.createProgram();
+ function compile(type,src){
+  const shader=g.createShader(type);g.shaderSource(shader,src);g.compileShader(shader);
+  if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(shader));
+  g.attachShader(pr,shader);
+ }
+ compile(g.VERTEX_SHADER,vert);compile(g.FRAGMENT_SHADER,frag);
+ g.bindAttribLocation(pr,0,'p');g.bindAttribLocation(pr,1,'n');g.linkProgram(pr);
+ if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr));g.useProgram(pr);
+ const loc={};for(const k of ['plane','base','cam','size','angle','wings','surface','mat'])loc[k]=g.getUniformLocation(pr,k);
+ const A=g.ARRAY_BUFFER,B=g.ELEMENT_ARRAY_BUFFER;
+ function buffer(kind,bytes){const b=g.createBuffer();g.bindBuffer(kind,b);g.bufferData(kind,bytes,g.STATIC_DRAW);return b}
+ const floor=buffer(A,new Float32Array([-1,-1,3,-1,-1,3])),mesh=buffer(A,data),indices=buffer(B,data);
+ g.enableVertexAttribArray(0);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+ let az=-.74,el=.228,dist=startDist,lift=0,light=false,play=false,queued=false,last=0;
+ let paint=0,orbit=null;
+ const options=[[materials[0],materials[14]],[[.019,.022,.03],[.56,.317,.113]],[[.014,.133,.69],[.63,.69,.78]],[[.92,.47,.008],[.013,.014,.017]]];
+ if(id==="s"){options[1][0]=[.006,.007,.009];options[2][0]=[.503,.534,.582]}
+ if(id==="g"){options[1][0]=[.115,.127,.148];options[2][0]=[.019,.085,.276]}
+ if(id!=="gt3")options[3][0]=[.87,.88,.92];if(id==="s")options[3][0]=[.267,.012,.028];if(id==="i8")options[3][0]=[.73,.024,.016];if(id==="r34")options[2][0]=[.64,.008,.01];for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{by('paint'+paint).setAttribute('aria-pressed','false');paint=i;by('paint'+paint).setAttribute('aria-pressed','true');request()};
+ function draw(){
+  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  const wings=(id==='i8'||id==='g')?lift*lift*(3-2*lift):0;
+  let radius=dist+(id==='g'?.91:.36)*wings;
+  if(hasHood){
+   const hood=lift*lift*(3-2*lift),t=Math.max(0,Math.min(1,(-Math.sin(az)-.22)/.63));
+   const focus=t*t*(3-2*t);
+   radius=dist*(1+hood*(.095-.425*focus));
+   g.uniform1f(loc.wings,hood);
+  }else if(id==='s')g.uniform1f(loc.wings,lift*lift*(3-2*lift));
+  else if(id==='i8'||id==='g')g.uniform1f(loc.wings,wings);
+  g.uniform3f(loc.cam,az,el,radius*(1+Math.min(1,c.width/c.height/1.6)**3*(.16*Math.sin(az)**6+.56*Math.sin(el)**3)));g.uniform2f(loc.size,c.width,c.height);
+  g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.disableVertexAttribArray(1);
+  g.bindBuffer(A,floor);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+  g.uniform1f(loc.plane,1);g.drawArrays(g.TRIANGLES,0,3);
+  g.enable(g.DEPTH_TEST);g.enableVertexAttribArray(1);g.bindBuffer(A,mesh);g.uniform1f(loc.plane,0);
+  for(const [off,n,len,m,moving] of groups){
+   if(m===(id==="nsx"?14:9))g.enable(g.BLEND);
+   const [r,b,k,rough,metal]=materials[m];
+   const rgb=(m===0||(m===14&&id==="gt3"))?options[paint][m===0?0:1]:[r,b,k];
+   g.uniform3f(loc.base,rgb[0],rgb[1],rgb[2]);g.uniform2f(loc.surface,rough,metal);g.uniform1f(loc.mat,m);
+   g.uniform1f(loc.angle,(hasHood?-1.07:id==="nsx"?-.49:id==="g"?-1.49:id==="i8"?-1.12:-.30)*moving*lift*lift*(3-2*lift));
+   g.vertexAttribPointer(0,3,g.SHORT,false,12,off);g.vertexAttribPointer(1,3,g.BYTE,true,12,off+6);
+   g.drawElements(g.TRIANGLES,len,g.UNSIGNED_SHORT,off+12*n);
+  }
+ }
+ function update(now){
+  queued=false;const dt=Math.min(.06,(now-last)/1000);last=now;
+  if(orbit){
+   orbit.progress=Math.min(1,orbit.progress+dt*1.22);
+   const p=orbit.progress*orbit.progress*(3-2*orbit.progress);
+   az=orbit.az+orbit.delta*p;
+   el=orbit.el+((hasHood&&light?.66:.221)-orbit.el)*p;
+   dist=orbit.dist+(startDist-orbit.dist)*p;
+   if(orbit.progress===1)orbit=null;
+  }else if(play)az-=dt*.43;
+  lift=light?Math.min(1,lift+dt*2):Math.max(0,lift-dt*2);
+  draw();if(orbit||play||lift!==+light)request();
+ }
+ function request(){if(!queued){queued=true;raf=requestAnimationFrame(update)}}
+ function resize(){
+  const ratio=Math.min(2.6,window.devicePixelRatio||1,1980/Math.max(1,c.clientWidth,c.clientHeight));
+  c.width=Math.max(1,Math.round(c.clientWidth*ratio));c.height=Math.max(1,Math.round(c.clientHeight*ratio));
+  g.viewport(0,0,c.width,c.height);request();
+ }
+ const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+ function toggleSpin(v){orbit=null;play=v;spin.innerHTML=ico(v?'pause':'play')+(v?'Пауза':'Вращать');spin.setAttribute('aria-pressed',String(v));request()}
+ spin.onclick=()=>toggleSpin(!play);
+ if(lamps)lamps.onclick=()=>{light=!light;
+  if(id==='g'||hasHood){
+   toggleSpin(false);
+   const direction=(light?(hasHood?-1.24:1.102):-.74)-az;
+   orbit={az,el,dist,progress:0,delta:Math.atan2(Math.sin(direction),Math.cos(direction))};
+  }
+  lamps.textContent=actionText(light);lamps.setAttribute('aria-pressed',String(light));request()};
+ by('home').onclick=()=>{az=hasHood&&light?-1.24:-.74;el=hasHood&&light?.66:.228;dist=startDist;toggleSpin(false)};
+ function change(a,e,d){orbit=null;az+=a;el=clamp(el+e,.034,1.53);dist=clamp(dist*d,2.96,11);request()}
+ const pts=new Map();
+ function gap(){let [a,b]=pts.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);toggleSpin(false)};
+ c.onlostpointercapture=c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
+ c.onpointermove=e=>{
+  if(!pts.has(e.pointerId))return;
+  const [x,y]=pts.get(e.pointerId),d=pts.size===2?gap():1;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2)change(0,0,d/gap());
+  else if(pts.size===1)change((x-e.clientX)*4.7/c.clientWidth,(e.clientY-y)*3/Math.min(c.clientWidth,c.clientHeight),1);
+ };
+ c.addEventListener('wheel',e=>{e.preventDefault();change(0,0,Math.exp(e.deltaY*.001))},{passive:false});
+ c.onkeydown=e=>{const op={ArrowLeft:[.1,0,1],ArrowRight:[-.1,0,1],ArrowUp:[0,.08,1],ArrowDown:[0,-.08,1],'+':[0,0,.91],'-':[0,0,1.1]}[e.key];if(op){e.preventDefault();change(...op)}};
+ const ro=new ResizeObserver(resize);ro.observe(c);stop=()=>{ro.disconnect();cancelAnimationFrame(raf)};resize();draw();
+ if(g.getError()!==0)throw Error('WebGL');
+
+ by('plus').onclick=()=>change(0,0,.84);by('minus').onclick=()=>change(0,0,1.19);
+ wrap.classList.add('ready');panel.hidden=false;
+ hint.textContent=navigator.maxTouchPoints?'Поворот одним пальцем, масштаб двумя':'Вращай мышью, меняй масштаб колёсиком';
+ c.onwebglcontextlost=()=>{if(!signal.aborted)fallback()};
+ }
+ function fallback(){
+ if(signal.aborted)return;
+ stop();
+ wrap.classList.remove('ready');
+ c.remove();
+ const motion=document.createElement('canvas');motion.className='motion';motion.tabIndex=0;
+ motion.setAttribute('aria-label','Обзор 360 градусов. Потяни в сторону или используй стрелки.');
+ const ctx=motion.getContext('2d');
+ let src,version=0,paint=0,open=false,zoom=1;
+ const message='Обзор 360° · Потяни в сторону';
+ const sprite=new Image();
+ sprite.onload=()=>{
+ if(signal.aborted)return;
+ src=sprite;motion.width=src.width/4;motion.height=src.height/6;
+ wrap.querySelector('.poster').replaceChildren(motion);
+ wrap.classList.add('fallback');if(car.full)wrap.classList.add('variants');panel.hidden=false;
+ let at=0,x=0,start=0,timer;
+ const frame=a=>{
+ at=(a%24+24)%24;
+ const w=motion.width,h=motion.height;
+ ctx.drawImage(src,at%4*w,Math.floor(at/4)*h,w,h,0,0,w,h);
+ };
+ frame(0);
+ function scale(f){zoom=Math.min(2.1,Math.max(.7,zoom*f));motion.style.transform='scale('+zoom+')'}
+ by('plus').onclick=()=>scale(1.19);by('minus').onclick=()=>scale(.84);
+ by('home').onclick=()=>{pause();scale(1/zoom);frame(open&&hasHood?22:0)};
+ motion.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+ if(car.full){
+  const show=(reframe=false)=>{
+   const batch=++version;
+   let sheet=new Image();
+   hint.textContent='Загружаю ракурсы…';
+   sheet.onload=()=>{if(batch===version&&!signal.aborted){src=sheet;frame(reframe&&hasHood?(open?22:0):reframe&&id==="g"?(open?7:0):at);hint.textContent=message}};
+   sheet.onerror=()=>{if(batch===version&&!signal.aborted){hint.innerHTML='Не удалось загрузить. <button id="again">Повторить</button>';by('again').onclick=show}};
+   sheet.src='pics/'+id+'-view'+paint+Number(open)+'.webp';
+  };
+  for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{by('paint'+paint).setAttribute('aria-pressed','false');paint=i;by('paint'+paint).setAttribute('aria-pressed','true');show()};
+  lamps.onclick=()=>{
+   open=!open;lamps.setAttribute('aria-pressed',String(open));
+   lamps.textContent=actionText(open);
+   if(id==='g'||hasHood){pause();scale(1/zoom)}
+   show(true)
+  };
+ }
+ function pause(){clearInterval(timer);timer=null;spin.innerHTML=ico('play')+'Вращать';spin.setAttribute('aria-pressed','false')}
+ motion.onpointerdown=e=>{pause();x=e.clientX;start=at;motion.setPointerCapture(e.pointerId)};
+ motion.onpointermove=e=>{if(motion.hasPointerCapture(e.pointerId))frame(start+Math.round((x-e.clientX)/motion.clientWidth*24))};
+ motion.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')frame(at+(e.key==='ArrowLeft'?1:-1))};
+ spin.onclick=()=>{if(timer)pause();else{timer=setInterval(()=>frame(at-1),140);spin.innerHTML=ico('pause')+'Пауза';spin.setAttribute('aria-pressed','true')}};
+ stop=pause;hint.textContent=message;
+ };
+ sprite.onerror=()=>{hint.innerHTML='Не удалось открыть модель. <button id="again">Попробовать ещё раз</button>';by('again').onclick=route};
+ sprite.src='pics/'+id+(car.full?'-view00':'-spin')+'.webp';
+ }
+ launch().catch(e=>{if(!signal.aborted)console.warn('APEX 360',e.message);fallback()});
+ return ()=>{ctrl.abort();stop();g?.getExtension('WEBGL_lose_context')?.loseContext()}
+}
+
