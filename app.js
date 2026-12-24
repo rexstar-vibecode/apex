@@ -339,7 +339,7 @@ function brands(){
 }
 function kind(c){return c.full?'Детальная':'Стилизованная'}
 function cards(cars){
- return `<div class="grid">${cars.map(c=>`<article><a href="#3d/${c.id}">${img(c)}<div class="info"><span>${c.brand}</span><h3>${c.name}</h3><div class="sub">${ico('cube')}${kind(c)}</div></div></a>${heart(c)}</article>`).join('')}</div>`;
+ return `<div class="grid">${cars.map(c=>`<article><a href="#3d/${c.id}">${img(c)}<div class="info"><span>${c.brand}</span><h3>${c.name}</h3><div class="sub">${ico('cube')}${kind(c)}</div></div></a>${PrintKit.button(c)}${heart(c)}</article>`).join('')}</div>`;
 }
 const crumbs=(label,link='brands',title='Марки')=>`<div class="crumb"><a href="#${link}">${title}</a> <span>/</span> ${label}</div>`;
 function mercedesClasses(){
@@ -354,6 +354,7 @@ function mercedesClasses(){
   </article>`).join('')}</div>`
 }
 function route(){
+ PrintKit.close();
  if(dossier.open)dossier.close();
  cleanup();cleanup=()=>{};menu(false);finder.close();
  let [where,key]=location.hash.slice(1).split('/');
@@ -371,7 +372,7 @@ function route(){
   <div class="sub">${ico('cube')}${kind(v)} модель</div><a href="#3d/${v.id}"><h2>${v.name}</h2></a>
   <div class="meta">${v.code} <i></i> ${v.type}</div>
   ${story(v)}
-  <div class="btns">${open3d(v)}${heart(v)}</div></div></article>`).join('')}</section>`
+  <div class="btns">${open3d(v)}${PrintKit.button(v)}${heart(v)}</div></div></article>`).join('')}</section>`
  }else if(page==='3d'){
   title=c.brand+' '+c.name;
   cleanup=viewer(c);
@@ -402,6 +403,7 @@ document.addEventListener('click',e=>{
  const item=e.target.closest('a,button');
  if(!e.target.closest('#menu'))menu(false);
  if(!item)return;
+ if(item.dataset.print)PrintKit.open(item.dataset.print);
  if(item.dataset.profile)showDossier(cars.find(c=>c.id===item.dataset.profile));
  if(item.dataset.index!==undefined){slide=+item.dataset.index;hero()}
  if(item.dataset.love){

@@ -10,6 +10,7 @@ function viewer(car){
  <div class="top wrap"><div>${crumbs(car.name,'brand/'+car.slug,car.brand)}<h1>${car.name}</h1><div class="model-meta">
   <div class="sub"><span>${kind(car)} модель · </span>${car.code}</div>
   <button type="button" class="read-story" id="read-story" aria-haspopup="dialog" aria-controls="dossier">Досье</button>
+  ${PrintKit.button(car)}
  </div></div>${heart(car)}</div>
  <div class="stage"><div class="poster">${img(car)}</div><canvas id="car" tabindex="0" aria-label="Вращение машины мышью, касанием или клавишами со стрелками"></canvas>
  <div class="zooms"><button class="round" id="plus" aria-label="Приблизить">${ico('plus')}</button><button class="round" id="minus" aria-label="Отдалить">${ico('minus')}</button><button class="round" id="home" aria-label="Исходный ракурс" title="Исходный ракурс">${ico('reset')}</button></div></div>

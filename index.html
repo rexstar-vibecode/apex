@@ -4,8 +4,9 @@
 <title>APEX — Автомобили в 3D</title>
 <meta name="theme-color" content="#090a0d">
 <link rel="icon" href="icon.svg"><link rel="preload" href="fonts/BarlowCondensed_700Bold_Italic.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=garage2">
-<script defer src="viewer.js?v=garage2"></script><script defer src="app.js?v=garage2"></script>
+<link rel="stylesheet" href="style.css?v=kit1">
+<script defer src="print.js?v=kit1"></script>
+<script defer src="viewer.js?v=kit1"></script><script defer src="app.js?v=kit1"></script>
 </head><body>
 <header><div class="wrap bar">
 <a class="logo" href="#home" aria-label="APEX, главная"><img src="icon.svg" width="44" height="32" alt="">APEX</a>
@@ -13,6 +14,7 @@
 <div class="actions"><button id="search" aria-label="Поиск" title="Поиск по маркам и моделям"></button><a id="saved" href="#favorites" aria-label="Избранное"></a><button id="menu" aria-label="Меню" aria-expanded="false"></button></div>
 </div></header>
 <main id="main"></main>
+<dialog id="print-dialog" aria-labelledby="kit-name"></dialog>
 <dialog id="dossier" aria-labelledby="dossier-name"></dialog>
 <dialog id="finder"><div class="query"><input id="term" placeholder="Марка или модель" autocomplete="off" type="search" aria-label="Поиск по каталогу"><button id="close" aria-label="Закрыть"></button></div><div id="results"></div></dialog>
 </body></html>
