@@ -313,12 +313,12 @@ function menu(on){
 }
 by('menu').onclick=()=>menu(by('menu').getAttribute('aria-expanded')!=='true');
 function heart(c){return `<button type="button" class="heart round" data-love="${c.id}" aria-pressed="${fav.has(c.id)}" aria-label="Избранное, ${c.brand} ${c.name}">${ico('heart')}</button>`}
-function img(c){return `<img src="pics/${c.id}-car.webp${['r8','lp'].includes(c.id)?'?v=2':''}" alt="${c.brand} ${c.name}">`}
+function img(c){return `<img src="pics/${c.id}-car.webp${c.id==='lp'?'?v=lp3':c.id==='r8'?'?v=2':''}" alt="${c.brand} ${c.name}">`}
 function brandIcon(c){return `<img src="marks/${c.id}.svg" alt="" class="badge ${c.id}">`}
 function open3d(c){return `<a class="cta" href="#3d/${c.id}">${ico('cube')}Открыть в 3D</a>`}
 function hero(){
  const c=featured[slide];
- by('feature').innerHTML=`<img class="heroimg" fetchpriority="high" src="pics/${c.id}.webp" alt="${c.brand} ${c.name}">
+ by('feature').innerHTML=`<img class="heroimg" fetchpriority="high" src="pics/${c.id}.webp${c.id==='lp'?'?v=lp3':''}" alt="${c.brand} ${c.name}">
  <div class="wrap heroContent"><div><a class="eyebrow" href="#brand/${c.slug}">${c.brand}</a>
  <h1 class="${(['r34','lp','quattro','sti','aventador'].includes(c.id))?'skyline':''}">${c.id==='i8'?'i8 Coupé':c.id==='sti'?'Impreza':c.name}</h1>
  <div class="meta">${c.id==='sti'?'WRX STI · GC8':c.code} <i></i> ${c.type}</div>
