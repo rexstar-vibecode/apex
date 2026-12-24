@@ -86,3 +86,8 @@ dialog{background:#15161a;color:white;padding:0;border:1px solid #393a41;border-
  .heroContent .slides{bottom:171px;right:0}
  .heroContent .slides button{width:16px}
 }
+
+@media(max-width:490px){
+ .heroContent .slides{bottom:193px;right:0}
+ .heroContent .slides button{width:clamp(15px,4.55vw,21px)}
+}
