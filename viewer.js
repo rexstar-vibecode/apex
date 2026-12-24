@@ -38,7 +38,7 @@ function viewer(car){
  async function launch(){
  g=c.getContext('webgl',{antialias:true,alpha:false,depth:true});
  if(!g||!window.DecompressionStream)throw Error(g?'Decompression':'No WebGL');
- const [spec,file]=await Promise.all(['json','gz'].map(ext=>fetch('models/'+id+'.'+ext,{signal})));
+ const [spec,file]=await Promise.all(['json','gz'].map(ext=>fetch('models/'+id+'.'+ext+(id==='nsx'?'?v=flush2':''),{signal})));
  if(!spec.ok||!file.ok)throw Error('Mesh');
  const [groups,materials,vert,frag]=await spec.json();
  let data=new Uint8Array(await file.arrayBuffer());
@@ -159,7 +159,7 @@ function viewer(car){
  motion.setAttribute('aria-label','Обзор 360 градусов. Потяни в сторону или используй стрелки.');
  const ctx=motion.getContext('2d');
  let src,version=0,paint=0,open=false,zoom=1;
- const sheetPath=()=>'pics/'+id+'-view'+(rally?(livery?racePaint+'1':solid+'0'):String(paint)+Number(open))+'.webp';
+ const sheetPath=()=>'pics/'+id+'-view'+(rally?(livery?racePaint+'1':solid+'0'):String(paint)+Number(open))+'.webp'+(id==='nsx'&&open?'?v=flush2':'');
  const message='Обзор 360° · Потяни в сторону';
  const sprite=new Image();
  sprite.onload=()=>{

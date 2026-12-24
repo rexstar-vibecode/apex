@@ -5,7 +5,7 @@ const PrintKit=(()=>{
  const specs={
   r34:{name:'Nissan Skyline GT-R R34',ref:4600,length:4720.412,width:2134.335,height:1370.436,front:325,rear:325,spokes:6},
   supra:{name:'Toyota Supra Mk4',ref:4520,length:4620.366,width:2095.234,height:1315.687,front:322,rear:322,spokes:5},
-  nsx:{name:'Honda NSX 1990',ref:4430,length:4450.364,width:2035.262,height:1175.688,front:295,rear:309,spokes:5}
+  nsx:{name:'Honda NSX 1990',ref:4430,length:4450.3535,width:2035.262,height:1175.687,front:295,rear:309,spokes:5}
  };
  const printer='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.6h1.7"/></svg>';
  function button(c){
@@ -128,7 +128,7 @@ const PrintKit=(()=>{
 
 ПЕЧАТЬ
 Распакуй архив. Импортируй STL в миллиметрах, 100%. Для другого размера скачай новый комплект на сайте — так сохранятся зазоры.
-01_body — кузов, плоским днищем вниз. Проверь, что он помещается на стол.
+01_body — кузов, плоским днищем вниз.${m===specs.nsx?' Фары закрыты и объединены с кузовом (версия 2).':''} Проверь, что он помещается на стол.
 02_front — два передних колеса, дисками вверх.
 03_rear — два задних колеса, дисками вверх. ${m.front===m.rear?'Обе пары одинаковые.':'Задняя пара крупнее. Не перепутай их!'}
 04_axles — две оси. Печатай лёжа на плоской грани.
@@ -155,13 +155,14 @@ const PrintKit=(()=>{
   const dlg=modal(),m=specs[id];
   if(!m||!dlg)return;
   dlg.innerHTML=`<div class="kit">
-   <div class="kit-photo"><img src="print/${id}.webp" width="900" height="430" alt="Модель в сборе">
+   <div class="kit-photo"><img src="print/${id}.webp${id==='nsx'?'?v=flush2':''}" width="900" height="430" alt="Модель в сборе">
     <span>${printer} 3D-печать</span>
     <button class="round" type="button" aria-label="Закрыть" autofocus>${ico('cross')}</button>
    </div>
    <div class="kit-pane">
     <h2 id="kit-name">${m.name}</h2>
     <p>7 деталей · Колёса вращаются попарно</p>
+    ${id==='nsx'?'<p>Фары закрыты и печатаются вместе с кузовом.</p>':''}
     <div class="kit-size"><label for="kit-cm">Длина машинки</label><div><input id="kit-cm" aria-describedby="kit-range" inputmode="decimal" maxlength="7" autocomplete="off"> см</div></div>
     <input type="range" min="135" max="400" step="1" id="kit-mm" aria-label="Длина в миллиметрах">
     <div id="kit-range"><span>13,5 см</span><span>40 см</span></div>
@@ -204,7 +205,7 @@ const PrintKit=(()=>{
   async function load(){
    failed=false;refresh();status.textContent='';save.textContent='Загрузка…';
    try{
-    const response=await fetch('print/'+id+'.bin');
+    const response=await fetch('print/'+id+'.bin'+(id==='nsx'?'?v=flush2':''));
     if(!response.ok)throw Error('fetch');
     body=bodyMesh(await response.arrayBuffer());
     save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Скачать STL · ZIP';
@@ -220,7 +221,7 @@ const PrintKit=(()=>{
    if(!body||!valid)return;
    try{
     const url=URL.createObjectURL(kit(m,body,mm)),link=document.createElement('a');
-    link.href=url;link.download='APEX-'+id+'-'+fmt(mm,2).replace(',','.')+'mm.zip';
+    link.href=url;link.download='APEX-'+id+'-'+fmt(mm,2).replace(',','.')+'mm'+(id==='nsx'?'-v2':'')+'.zip';
     dlg.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     status.textContent='Распакуй ZIP и открой «Сборка.txt».';
