@@ -91,3 +91,12 @@ dialog{background:#15161a;color:white;padding:0;border:1px solid #393a41;border-
  .heroContent .slides{bottom:193px;right:0}
  .heroContent .slides button{width:clamp(15px,4.55vw,21px)}
 }
+
+.wide + .wide{margin-top:24px}
+.quattro #lamps:before{content:"";width:27px;height:16px;transform:skewX(-20deg);border:1px solid #fff6;background:linear-gradient(90deg,#ffce0c 0 32%,#fff 32% 56%,#e22824 56% 70%,#aaa 70% 83%,#19191b 83%)}
+.quattro #lamps[aria-pressed=true]{color:#ffe49a;border-color:#ffc70d;background:#362905}
+@media(max-width:680px){
+ .quattro .top h1{font-size:clamp(2rem,10vw,3.1rem)}
+ .heroContent .slides button{width:clamp(15px,4.35vw,18px)}
+ .heroContent .slides{bottom:196px;right:0}
+}

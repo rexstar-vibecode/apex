@@ -17,11 +17,12 @@ const cars=[
  ['g','Mercedes-Benz','G 63 AMG','W463A','Внедорожник','мерседес гелик гелендваген мерседес амг г63 г 63 амг g63 g-class mercedes amg g63 мерс гелик 63 мерседес g63 мерседес g класс мерс g класс g class г класс'],
  ['s','Mercedes-Benz','S-Class','W223 · 2023','Седан','мерседес s класс 2023 мерс s класс мерседес эс класс эска s class mercedes s class 2023 s223 w223 s класс с класс мерседес s class мерседес бенц s класс мерседес с класс 2023'],
  ['r8','Audi','R8','V10','Купе','ауди р8 ауди r8 эр8 р 8 в10 v10'],
+ ['quattro','Audi','Sport quattro','S1 E2 · 1985','Ралли','ауди кватро ауди кваттро кватро спорт ауди спорт кваттро audi quattro s1 e2 ауди с1 группа б ралли раллийная rally group b quattro sport'],
  ['lp','Lamborghini','Countach','LP 5000 QV','Купе','ламбо ламборгини кунташ каунтач ламборджини каунтач кунтач коунтач 5000 qv lp5000 countach'],
  ['r34','Nissan','Skyline GT-R','R34','Купе','ниссан скайлайн гтр р34 нисан скайлайн гтр ниссан гтр нисан гтр nissan gtr r34 skyline r34 bnr34 rb26 скай гтр'],
  ['supra','Toyota','Supra Mk4','A80','Купе','тойота супра мк4 тойота супра мк 4 таёта супра супра mk4 тойота супра mk4 toyota supra a80 supra mkiv jza80 2jz 2джейзет супра а80']
-].map(([id,brand,name,code,type,alias],i)=>({id,brand,name,code,type,alias,slug:brand.toLowerCase(),full:['gt3','nsx','i8','g','s','r34','supra','lp','r8'].includes(id)}));
-const featured=['r8','lp','supra','r34','s','g','i8','gt3','nsx'].map(id=>cars.find(v=>v.id===id));
+].map(([id,brand,name,code,type,alias],i)=>({id,brand,name,code,type,alias,slug:brand.toLowerCase(),full:['gt3','nsx','i8','g','s','r34','supra','lp','r8','quattro'].includes(id)}));
+const featured=['quattro','r8','lp','supra','r34','s','g','i8','gt3','nsx'].map(id=>cars.find(v=>v.id===id));
 let fav=new Set,slide=0,sortAZ=false,cleanup=()=>{},page='';
 try{fav=new Set(JSON.parse(localStorage.apexCars||'[]').filter(id=>cars.some(c=>c.id===id)))}catch{}
 const main=by('main'),finder=by('finder'),term=by('term');
@@ -43,7 +44,7 @@ function hero(){
  const c=featured[slide];
  by('feature').innerHTML=`<img class="heroimg" fetchpriority="high" src="pics/${c.id}.webp" alt="${c.brand} ${c.name}">
  <div class="wrap heroContent"><div><a class="eyebrow" href="#brand/${c.slug}">${c.brand}</a>
- <h1 class="${(c.id==='r34'||c.id==='lp')?'skyline':''}">${c.id==='i8'?'i8 Coupé':c.name}</h1>
+ <h1 class="${(c.id==='r34'||c.id==='lp'||c.id==='quattro')?'skyline':''}">${c.id==='i8'?'i8 Coupé':c.name}</h1>
  <div class="meta">${c.code} <i></i> ${c.type}</div>
  <div class="btns">${open3d(c)}${heart(c)}</div></div>
  <div class="slides">${featured.map((v,i)=>`<button data-index="${i}" aria-label="Показать ${v.brand} ${v.name}" aria-pressed="${slide===i}"></button>`).join('')}</div>

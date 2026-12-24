@@ -1,19 +1,33 @@
 'use strict';
 function viewer(car){
- const id=car.id,rearAction=id==='g'||id==='r8',hasHood=id==='r34'||id==='supra',startDist=hasHood?6.98:id==='s'?7.42:id==='g'?7.64:id==='i8'?7.16:6.91;
- const actionText=open=>hasHood?(open?'Закрыть капот':'Открыть капот'):id==='s'?(open?'Выключить фары':'Включить фары'):id==='g'?(open?'Закрыть багажник':'Открыть багажник'):id==='i8'?(open?'Закрыть двери':'Открыть двери'):id==='r8'?(open?'Опустить спойлер':'Поднять спойлер'):(id==='nsx'||id==='lp')?(open?'Спрятать фары':'Поднять фары'):(open?'Закрыть DRS':'Открыть DRS');
- const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319'}[id],id==='g'?'#61666f':'#24262b',(id==='r34'||id==='lp')?'#d5241d':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
- const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[id==='g'?'Чёрный':id==='r34'?'Синий':id==='lp'?'Жёлтый':id==='r8'?'Серебристый':id==='supra'?'Оранжевый':'Исходный цвет','Графитовый',(id==='r34'||id==='lp')?'Красный':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
- main.innerHTML=`<section class="viewer">
+ const id=car.id,rally=id==="quattro",rearAction=id==='g'||id==='r8',hasHood=id==='r34'||id==='supra',startDist=rally?7.27:hasHood?6.98:id==='s'?7.42:id==='g'?7.64:id==='i8'?7.16:6.91;
+ const actionText=open=>rally?'Ралли №5':hasHood?(open?'Закрыть капот':'Открыть капот'):id==='s'?(open?'Выключить фары':'Включить фары'):id==='g'?(open?'Закрыть багажник':'Открыть багажник'):id==='i8'?(open?'Закрыть двери':'Открыть двери'):id==='r8'?(open?'Опустить спойлер':'Поднять спойлер'):(id==='nsx'||id==='lp')?(open?'Спрятать фары':'Поднять фары'):(open?'Закрыть DRS':'Открыть DRS');
+ const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319',quattro:'#dd1a20'}[id],id==='g'?'#61666f':'#24262b',(id==='r34'||id==='lp')?'#d5241d':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
+ const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[rally?'Красный':id==='g'?'Чёрный':id==='r34'?'Синий':id==='lp'?'Жёлтый':id==='r8'?'Серебристый':id==='supra'?'Оранжевый':'Исходный цвет','Графитовый',(id==='r34'||id==='lp')?'Красный':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
+ main.innerHTML=`<section class="viewer${rally?' quattro':''}">
  <div class="top wrap"><div>${crumbs(car.name,'brand/'+car.slug,car.brand)}<h1>${car.name}</h1><div class="sub">${kind(car)} модель · ${car.code}</div></div>${heart(car)}</div>
  <div class="stage"><div class="poster">${img(car)}</div><canvas id="car" tabindex="0" aria-label="Вращение машины мышью, касанием или клавишами со стрелками"></canvas>
  <div class="zooms"><button class="round" id="plus" aria-label="Приблизить">${ico('plus')}</button><button class="round" id="minus" aria-label="Отдалить">${ico('minus')}</button><button class="round" id="home" aria-label="Исходный ракурс" title="Исходный ракурс">${ico('reset')}</button></div></div>
- <div class="bottom"><div id="tools" hidden><div class="paints">${colors.map((v,i)=>`<button aria-label="${labels[i]}" title="${labels[i]}" id="paint${i}" style="--swatch:${v}" aria-pressed="${i===0}"></button>`).join('')}</div>
- <div class="switches"><button id="spin" aria-pressed="false">${ico('play')}Вращать</button>${car.full?`<button id="lamps" aria-pressed="false">${actionText(false)}</button>`:''}</div></div>
+ <div class="bottom"><div id="tools" hidden><div class="paints">${colors.map((v,i)=>`<button aria-label="${labels[i]}" title="${labels[i]}" id="paint${i}" style="--swatch:${v}" aria-pressed="${!rally&&i===0}"></button>`).join('')}</div>
+ <div class="switches"><button id="spin" aria-pressed="false">${ico('play')}Вращать</button>${car.full?`<button id="lamps" aria-pressed="${rally}">${actionText(false)}</button>`:''}</div></div>
  <div id="hint" role="status">Загружаю 3D-модель…</div></div></section>`;
  const c=by('car'),spin=by('spin'),lamps=by('lamps'),hint=by('hint'),panel=by('tools'),wrap=main.firstChild;
  const ctrl=new AbortController(),signal=ctrl.signal;
  let stop=()=>{},raf=0,g;
+ // Remember the last solid paint while the rally graphics are shown.
+ let livery=rally,solid=3;
+ function bindRally(refresh){
+  function select(enabled){
+   livery=enabled;
+   lamps.setAttribute('aria-pressed',String(enabled));
+   lamps.title=enabled?'Снять раллийную раскраску':'Нанести раллийную раскраску';
+   for(let i=0;i<4;i++)by('paint'+i).setAttribute('aria-pressed',String(!enabled&&i===solid));
+   refresh()
+  }
+  lamps.title=livery?'Снять раллийную раскраску':'Нанести раллийную раскраску';
+  lamps.onclick=()=>select(!livery);
+  for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{solid=i;select(false)};
+ }
  async function launch(){
  g=c.getContext('webgl',{antialias:true,alpha:false,depth:true});
  if(!g||!window.DecompressionStream)throw Error(g?'Decompression':'No WebGL');
@@ -40,9 +54,10 @@ function viewer(car){
  let az=-.74,el=.228,dist=startDist,lift=0,light=false,play=false,queued=false,last=0;
  let paint=0,orbit=null;
  const options=[[materials[0],materials[14]],[[.019,.022,.03],[.56,.317,.113]],[[.014,.133,.69],[.63,.69,.78]],[[.92,.47,.008],[.013,.014,.017]]];
+ if(rally)options[0][0]=[.715,.01,.014];
  if(id==="s"){options[1][0]=[.006,.007,.009];options[2][0]=[.503,.534,.582]}
  if(id==="g"){options[1][0]=[.115,.127,.148];options[2][0]=[.019,.085,.276]}
- if(id!=="gt3")options[3][0]=[.87,.88,.92];if(id==="s")options[3][0]=[.267,.012,.028];if(id==="i8")options[3][0]=[.73,.024,.016];if(id==="r34"||id==="lp")options[2][0]=[.64,.008,.01];for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{by('paint'+paint).setAttribute('aria-pressed','false');paint=i;by('paint'+paint).setAttribute('aria-pressed','true');request()};
+ if(id!=="gt3")options[3][0]=[.87,.88,.92];if(id==="s")options[3][0]=[.267,.012,.028];if(id==="i8")options[3][0]=[.73,.024,.016];if(id==="r34"||id==="lp")options[2][0]=[.64,.008,.01];if(!rally)for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{by('paint'+paint).setAttribute('aria-pressed','false');paint=i;by('paint'+paint).setAttribute('aria-pressed','true');request()};
  function draw(){
   g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
   const wings=(id==='i8'||id==='g')?lift*lift*(3-2*lift):0;
@@ -60,9 +75,10 @@ function viewer(car){
   g.uniform1f(loc.plane,1);g.drawArrays(g.TRIANGLES,0,3);
   g.enable(g.DEPTH_TEST);g.enableVertexAttribArray(1);g.bindBuffer(A,mesh);g.uniform1f(loc.plane,0);
   for(const [off,n,len,m,moving] of groups){
+   if(rally&&moving&&!livery)continue;
    if(m===(id==="nsx"?14:9))g.enable(g.BLEND);
    const [r,b,k,rough,metal]=materials[m];
-   const rgb=(m===0||(m===14&&id==="gt3"))?options[paint][m===0?0:1]:[r,b,k];
+   const rgb=(m===0||(m===14&&id==="gt3"))?options[rally?(livery?3:solid):paint][m===0?0:1]:[r,b,k];
    g.uniform3f(loc.base,rgb[0],rgb[1],rgb[2]);g.uniform2f(loc.surface,rough,metal);g.uniform1f(loc.mat,m);
    g.uniform1f(loc.angle,(hasHood?-1.07:id==="r8"?-1:id==="lp"?-.65:id==="nsx"?-.49:id==="g"?-1.49:id==="i8"?-1.12:-.30)*moving*lift*lift*(3-2*lift));
    g.vertexAttribPointer(0,3,g.SHORT,false,12,off);g.vertexAttribPointer(1,3,g.BYTE,true,12,off+6);
@@ -91,7 +107,8 @@ function viewer(car){
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
  function toggleSpin(v){orbit=null;play=v;spin.innerHTML=ico(v?'pause':'play')+(v?'Пауза':'Вращать');spin.setAttribute('aria-pressed',String(v));request()}
  spin.onclick=()=>toggleSpin(!play);
- if(lamps)lamps.onclick=()=>{light=!light;
+ if(rally)bindRally(request);
+ else if(lamps)lamps.onclick=()=>{light=!light;
   if(rearAction||hasHood){
    toggleSpin(false);
    const direction=(light?(hasHood?-1.24:1.102):-.74)-az;
@@ -129,6 +146,7 @@ function viewer(car){
  motion.setAttribute('aria-label','Обзор 360 градусов. Потяни в сторону или используй стрелки.');
  const ctx=motion.getContext('2d');
  let src,version=0,paint=0,open=false,zoom=1;
+ const sheetPath=()=>'pics/'+id+'-view'+(rally?(livery?'31':solid+'0'):String(paint)+Number(open))+'.webp';
  const message='Обзор 360° · Потяни в сторону';
  const sprite=new Image();
  sprite.onload=()=>{
@@ -154,10 +172,11 @@ function viewer(car){
    hint.textContent='Загружаю ракурсы…';
    sheet.onload=()=>{if(batch===version&&!signal.aborted){src=sheet;frame(reframe&&hasHood?(open?22:0):reframe&&rearAction?(open?7:0):at);hint.textContent=message}};
    sheet.onerror=()=>{if(batch===version&&!signal.aborted){hint.innerHTML='Не удалось загрузить. <button id="again">Повторить</button>';by('again').onclick=show}};
-   sheet.src='pics/'+id+'-view'+paint+Number(open)+'.webp';
+   sheet.src=sheetPath();
   };
-  for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{by('paint'+paint).setAttribute('aria-pressed','false');paint=i;by('paint'+paint).setAttribute('aria-pressed','true');show()};
-  lamps.onclick=()=>{
+  if(!rally)for(let i=0;i<4;i++)by('paint'+i).onclick=()=>{by('paint'+paint).setAttribute('aria-pressed','false');paint=i;by('paint'+paint).setAttribute('aria-pressed','true');show()};
+  if(rally)bindRally(show);
+  else lamps.onclick=()=>{
    open=!open;lamps.setAttribute('aria-pressed',String(open));
    lamps.textContent=actionText(open);
    if(rearAction||hasHood){pause();scale(1/zoom)}
@@ -172,7 +191,7 @@ function viewer(car){
  stop=pause;hint.textContent=message;
  };
  sprite.onerror=()=>{hint.innerHTML='Не удалось открыть модель. <button id="again">Попробовать ещё раз</button>';by('again').onclick=route};
- sprite.src='pics/'+id+(car.full?'-view00':'-spin')+'.webp';
+ sprite.src=car.full?sheetPath():'pics/'+id+'-spin.webp';
  }
  launch().catch(e=>{if(!signal.aborted)console.warn('APEX 360',e.message);fallback()});
  return ()=>{ctrl.abort();stop();g?.getExtension('WEBGL_lose_context')?.loseContext()}
