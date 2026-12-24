@@ -22,9 +22,10 @@ const cars=[
  ['aventador','Lamborghini','Aventador','LP 700-4','Купе','ламбо авентадор авентодор авентадор ламборгини авентадор ламборджини авентадор lamborghini aventador lp700 lp 700 4'],
  ['r34','Nissan','Skyline GT-R','R34','Купе','ниссан скайлайн гтр р34 нисан скайлайн гтр ниссан гтр нисан гтр nissan gtr r34 skyline r34 bnr34 rb26 скай гтр'],
  ['sti','Subaru','Impreza WRX STI','GC8','Ралли','субару импреза импрезa врх сти импреза wrx sti суба субарик импреза врикс сти субару врх сти gc8 subaru wrx sti subaru impreza rally wrc ралли 22b'],
- ['supra','Toyota','Supra Mk4','A80','Купе','тойота супра мк4 тойота супра мк 4 таёта супра супра mk4 тойота супра mk4 toyota supra a80 supra mkiv jza80 2jz 2джейзет супра а80']
-].map(([id,brand,name,code,type,alias],i)=>({id,brand,name,code,type,alias,slug:brand.toLowerCase(),full:['gt3','nsx','i8','g','s','r34','supra','lp','r8','quattro','sti','aventador'].includes(id)}));
-const featured=['sti','aventador','quattro','r8','lp','supra','r34','s','g','i8','gt3','nsx'].map(id=>cars.find(v=>v.id===id));
+ ['supra','Toyota','Supra Mk4','A80','Купе','тойота супра мк4 тойота супра мк 4 таёта супра супра mk4 тойота супра mk4 toyota supra a80 supra mkiv jza80 2jz 2джейзет супра а80'],
+ ['499p','Ferrari','499P','LMH · №51','Гиперкар','феррари феррари 499п 499 п 499 p ferrari 499p ле ман леман ле ман 24 часа гонки гоночный гиперкар прототип hypercar le mans wec 51']
+].map(([id,brand,name,code,type,alias],i)=>({id,brand,name,code,type,alias,slug:brand.toLowerCase(),full:['499p','gt3','nsx','i8','g','s','r34','supra','lp','r8','quattro','sti','aventador'].includes(id)}));
+const featured=['499p','sti','aventador','quattro','r8','lp','supra','r34','s','g','i8','gt3','nsx'].map(id=>cars.find(v=>v.id===id));
 let fav=new Set,slide=0,sortAZ=false,cleanup=()=>{},page='';
 try{fav=new Set(JSON.parse(localStorage.apexCars||'[]').filter(id=>cars.some(c=>c.id===id)))}catch{}
 const main=by('main'),finder=by('finder'),term=by('term');

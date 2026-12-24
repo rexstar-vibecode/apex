@@ -1,11 +1,11 @@
 'use strict';
 function viewer(car){
- const id=car.id,sti=id==='sti',aventador=id==='aventador';
+ const id=car.id,ferrari=id==='499p',sti=id==='sti',aventador=id==='aventador';
  const rally=sti||id==='quattro',racePaint=sti?2:3,doors=aventador||id==='i8';
- const rearAction=id==='g'||id==='r8',hasHood=id==='r34'||id==='supra',startDist=aventador?7.52:sti?7.08:rally?7.27:hasHood?6.98:id==='s'?7.42:id==='g'?7.64:id==='i8'?7.16:6.91;
- const actionText=open=>sti?'Ралли №3':rally?'Ралли №5':hasHood?(open?'Закрыть капот':'Открыть капот'):id==='s'?(open?'Выключить фары':'Включить фары'):id==='g'?(open?'Закрыть багажник':'Открыть багажник'):doors?(open?'Закрыть двери':'Открыть двери'):id==='r8'?(open?'Опустить спойлер':'Поднять спойлер'):(id==='nsx'||id==='lp')?(open?'Спрятать фары':'Поднять фары'):(open?'Закрыть DRS':'Открыть DRS');
- const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319',quattro:'#dd1a20',sti:'#dd1a20',aventador:'#ff6507'}[id],id==='g'?'#61666f':'#24262b',(id==='r34'||id==='lp')?'#d5241d':aventador?'#82e020':sti?'#1950ce':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
- const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[rally?'Красный':id==='g'?'Чёрный':id==='r34'?'Синий':id==='lp'?'Жёлтый':id==='r8'?'Серебристый':(aventador||id==='supra')?'Оранжевый':'Исходный цвет','Графитовый',(id==='r34'||id==='lp')?'Красный':aventador?'Лаймовый':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
+ const rearAction=ferrari||id==='g'||id==='r8',hasHood=id==='r34'||id==='supra',startDist=ferrari?7.68:aventador?7.52:sti?7.08:rally?7.27:hasHood?6.98:id==='s'?7.42:id==='g'?7.64:id==='i8'?7.16:6.91;
+ const actionText=open=>ferrari?(open?'Вернуть кожух':'Снять кожух'):sti?'Ралли №3':rally?'Ралли №5':hasHood?(open?'Закрыть капот':'Открыть капот'):id==='s'?(open?'Выключить фары':'Включить фары'):id==='g'?(open?'Закрыть багажник':'Открыть багажник'):doors?(open?'Закрыть двери':'Открыть двери'):id==='r8'?(open?'Опустить спойлер':'Поднять спойлер'):(id==='nsx'||id==='lp')?(open?'Спрятать фары':'Поднять фары'):(open?'Закрыть DRS':'Открыть DRS');
+ const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{'499p':'#df1321',gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319',quattro:'#dd1a20',sti:'#dd1a20',aventador:'#ff6507'}[id],id==='g'?'#61666f':'#24262b',(id==='r34'||id==='lp')?'#d5241d':aventador?'#82e020':sti?'#1950ce':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
+ const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[(rally||ferrari)?'Красный':id==='g'?'Чёрный':id==='r34'?'Синий':id==='lp'?'Жёлтый':id==='r8'?'Серебристый':(aventador||id==='supra')?'Оранжевый':'Исходный цвет','Графитовый',(id==='r34'||id==='lp')?'Красный':aventador?'Лаймовый':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
  main.innerHTML=`<section class="viewer${sti?' quattro sti':rally?' quattro':''}">
  <div class="top wrap"><div>${crumbs(car.name,'brand/'+car.slug,car.brand)}<h1>${car.name}</h1><div class="sub">${kind(car)} модель · ${car.code}</div></div>${heart(car)}</div>
  <div class="stage"><div class="poster">${img(car)}</div><canvas id="car" tabindex="0" aria-label="Вращение машины мышью, касанием или клавишами со стрелками"></canvas>
@@ -66,14 +66,18 @@ function viewer(car){
   g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
   const wings=(doors||id==='g')?lift*lift*(3-2*lift):0;
   let radius=dist+(id==='g'?.91:aventador?.67:.36)*wings;
-  if(hasHood){
+  if(ferrari){
+   const focus=lift*lift*(3-2*lift);
+   radius=dist*(1-.495*focus);
+   g.uniform1f(loc.wings,focus);
+  }else if(hasHood){
    const hood=lift*lift*(3-2*lift),t=Math.max(0,Math.min(1,(-Math.sin(az)-.22)/.63));
    const focus=t*t*(3-2*t);
    radius=dist*(1+hood*(.095-.425*focus));
    g.uniform1f(loc.wings,hood);
   }else if(id==='s')g.uniform1f(loc.wings,lift*lift*(3-2*lift));
   else if(doors||id==='g')g.uniform1f(loc.wings,wings);
-  g.uniform3f(loc.cam,az,el,radius*(1+Math.min(1,c.width/c.height/1.6)**3*(.16*Math.sin(az)**6+.56*Math.sin(el)**3)));g.uniform2f(loc.size,c.width,c.height);
+  g.uniform3f(loc.cam,az,el,radius*(1+Math.min(1,c.width/c.height/1.6)**3*(.16*Math.sin(az)**6+(ferrari?.56*(1-lift):.56)*Math.sin(el)**3)));g.uniform2f(loc.size,c.width,c.height);
   g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.disableVertexAttribArray(1);
   g.bindBuffer(A,floor);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
   g.uniform1f(loc.plane,1);g.drawArrays(g.TRIANGLES,0,3);
@@ -84,7 +88,7 @@ function viewer(car){
    const [r,b,k,rough,metal]=materials[m];
    const rgb=(m===0||(m===14&&id==="gt3"))?options[rally?(livery?racePaint:solid):paint][m===0?0:1]:[r,b,k];
    g.uniform3f(loc.base,rgb[0],rgb[1],rgb[2]);g.uniform2f(loc.surface,rough,metal);g.uniform1f(loc.mat,m);
-   g.uniform1f(loc.angle,(hasHood?-1.07:id==="r8"?-1:id==="lp"?-.65:id==="nsx"?-.49:id==="g"?-1.49:aventador?-1.13:id==="i8"?-1.12:-.30)*moving*lift*lift*(3-2*lift));
+   g.uniform1f(loc.angle,(ferrari?-1:hasHood?-1.07:id==="r8"?-1:id==="lp"?-.65:id==="nsx"?-.49:id==="g"?-1.49:aventador?-1.13:id==="i8"?-1.12:-.30)*moving*lift*lift*(3-2*lift));
    g.vertexAttribPointer(0,3,g.SHORT,false,12,off);g.vertexAttribPointer(1,3,g.BYTE,true,12,off+6);
    g.drawElements(g.TRIANGLES,len,g.UNSIGNED_SHORT,off+12*n);
   }
@@ -95,7 +99,7 @@ function viewer(car){
    orbit.progress=Math.min(1,orbit.progress+dt*1.22);
    const p=orbit.progress*orbit.progress*(3-2*orbit.progress);
    az=orbit.az+orbit.delta*p;
-   el=orbit.el+((hasHood&&light?.66:id==="r8"&&light?.29:.221)-orbit.el)*p;
+   el=orbit.el+((ferrari&&light?.946:hasHood&&light?.66:id==="r8"&&light?.29:.221)-orbit.el)*p;
    dist=orbit.dist+(startDist-orbit.dist)*p;
    if(orbit.progress===1)orbit=null;
   }else if(play)az-=dt*.43;
@@ -115,12 +119,12 @@ function viewer(car){
  else if(lamps)lamps.onclick=()=>{light=!light;
   if(rearAction||hasHood){
    toggleSpin(false);
-   const direction=(light?(hasHood?-1.24:1.102):-.74)-az;
+   const direction=(light?(ferrari?.57:hasHood?-1.24:1.102):-.74)-az;
    orbit={az,el,dist,progress:0,delta:Math.atan2(Math.sin(direction),Math.cos(direction))};
   }
   lamps.textContent=actionText(light);lamps.setAttribute('aria-pressed',String(light));request()};
- by('home').onclick=()=>{az=hasHood&&light?-1.24:id==="r8"&&light?1.102:-.74;el=hasHood&&light?.66:id==="r8"&&light?.29:.228;dist=startDist;toggleSpin(false)};
- function change(a,e,d){orbit=null;az+=a;el=clamp(el+e,.034,1.53);dist=clamp(dist*d,2.96,11);request()}
+ by('home').onclick=()=>{az=ferrari&&light?.57:hasHood&&light?-1.24:id==="r8"&&light?1.102:-.74;el=ferrari&&light?.946:hasHood&&light?.66:id==="r8"&&light?.29:.228;dist=startDist;toggleSpin(false)};
+ function change(a,e,d){orbit=null;az+=a;el=clamp(el+e,.034,1.53);dist=clamp(dist*d,ferrari&&light?3.7:2.96,ferrari&&light?17:11);request()}
  const pts=new Map();
  function gap(){let [a,b]=pts.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);toggleSpin(false)};
@@ -167,14 +171,14 @@ function viewer(car){
  frame(0);
  function scale(f){zoom=Math.min(2.1,Math.max(.7,zoom*f));motion.style.transform='scale('+zoom+')'}
  by('plus').onclick=()=>scale(1.19);by('minus').onclick=()=>scale(.84);
- by('home').onclick=()=>{pause();scale(1/zoom);frame(open&&hasHood?22:open&&id==="r8"?7:0)};
+ by('home').onclick=()=>{pause();scale(1/zoom);frame(open&&ferrari?5:open&&hasHood?22:open&&id==="r8"?7:0)};
  motion.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
  if(car.full){
   const show=(reframe=false)=>{
    const batch=++version;
    let sheet=new Image();
    hint.textContent='Загружаю ракурсы…';
-   sheet.onload=()=>{if(batch===version&&!signal.aborted){src=sheet;frame(reframe&&hasHood?(open?22:0):reframe&&rearAction?(open?7:0):at);hint.textContent=message}};
+   sheet.onload=()=>{if(batch===version&&!signal.aborted){src=sheet;frame(reframe&&hasHood?(open?22:0):reframe&&rearAction?(open?(ferrari?5:7):0):at);hint.textContent=message}};
    sheet.onerror=()=>{if(batch===version&&!signal.aborted){hint.innerHTML='Не удалось загрузить. <button id="again">Повторить</button>';by('again').onclick=show}};
    sheet.src=sheetPath();
   };
