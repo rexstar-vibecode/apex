@@ -25,6 +25,65 @@ const cars=[
  ['supra','Toyota','Supra Mk4','A80','Купе','тойота супра мк4 тойота супра мк 4 таёта супра супра mk4 тойота супра mk4 toyota supra a80 supra mkiv jza80 2jz 2джейзет супра а80'],
  ['499p','Ferrari','499P','LMH · №51','Гиперкар','феррари феррари 499п 499 п 499 p ferrari 499p ле ман леман ле ман 24 часа гонки гоночный гиперкар прототип hypercar le mans wec 51']
 ].map(([id,brand,name,code,type,alias],i)=>({id,brand,name,code,type,alias,slug:brand.toLowerCase(),full:['499p','gt3','nsx','i8','g','s','r34','supra','lp','r8','quattro','sti','aventador'].includes(id)}));
+const dossiers={
+ gt3:[
+  'Ещё одну десятую',
+  'В боксах уже гасят свет, а ты всё смотришь на время второго сектора. А если в той затяжной дуге довериться огромному антикрылу GT3 RS и открыть газ чуть раньше? Ладно. Ещё один круг.'
+ ],
+ nsx:[
+  'Перевал после заката',
+  'Щёлкни переключателем. Из капота поднимутся две фары, и в их свете покажется первая шпилька. Мотор NSX поёт прямо за спиной. К третьему повороту ты уже знаешь, на какой ноте переключаться.'
+ ],
+ i8:[
+  'Тихий старт',
+  'Двери взлетают вверх, и вся парковка достаёт телефоны. А потом i8 почти бесшумно выкатывается на старт. Парень в соседней машине кричит, что ты забыл завести мотор. Секунду спустя он видит только твои задние фонари.'
+ ],
+ g:[
+  'Тяжёлый бас',
+  'Сначала по лужам на нижнем ярусе паркинга идёт рябь. Потом из-за колонны выкатывается чёрный G 63. Он встаёт рядом, и боковые трубы AMG выдают такой бас, что твой сабвуфер можно выключить.'
+ ],
+ s:[
+  'Особый пассажир',
+  'У отеля тебя ждёт S-Класс. С заднего сиденья самый быстрый гонщик города протягивает тебе ключи. Дверь закрывается, бас из клуба стихает. В тишине салона ты слышишь шёпот. «Догони их».'
+ ],
+ r8:[
+  'Вторая передача',
+  'У местных есть традиция. Перед въездом в тоннель опускаешь стёкла, включаешь вторую и даёшь V10 раскрутиться. Эхо ещё гуляет под сводами, когда твоя R8 уже ловит первые лучи рассвета.'
+ ],
+ quattro:[
+  'Удар после паузы',
+  'Рёв пяти цилиндров обрывается перед шпилькой. Ты жмёшь на газ. Короткая пауза, свист турбины — и quattro выстреливает из поворота, швыряя гравий всеми четырьмя колёсами. Добро пожаловать в группу B.'
+ ],
+ lp:[
+  'Плакат оживает',
+  'В детстве ты знал наизусть каждую грань жёлтого клина над кроватью. Теперь сидишь так низко, что видишь в боковом окне колёса соседей по старту. Подними фары. Пора выяснить, как звучал тот плакат.'
+ ],
+ aventador:[
+  'Сигнал к старту',
+  'В гараже спорят, кто сегодня откроет ночной заезд. Ты опускаешь дверь, поднимаешь красную крышку над кнопкой запуска и будишь V12. Когда ворота уходят вверх, все уже выстроились за тобой.'
+ ],
+ r34:[
+  'Четыре красных круга',
+  'На эстакаду вы вышли вровень. Свистнули две турбины, и к следующей развязке ты видел лишь четыре красных круга вдалеке. Хочешь реванш? На этот раз ключи от Skyline R34 у тебя.'
+ ],
+ sti:[
+  'По голосу',
+  '«Через сто — левый три, за гребнем сразу правый». Лобовое в грязи, дворники едва успевают, а штурман уже диктует следующую связку. Синяя Impreza скользит боком. Жёлтые полосы мелькают между соснами.'
+ ],
+ supra:[
+  'Оставим как есть',
+  '«Только диски поменяю», — сказал ты, когда пригнал эту Supra в гараж. Месяц спустя на 2JZ уже стоит турбина побольше, а весь район гадает, за сколько ты проедешь четверть мили. Диски всё ещё родные.'
+ ],
+ '499p':[
+  'Двадцать четвёртый час',
+  'На рассвете ты узнавал соперников по рисунку фар. Теперь из-за поворота видны трибуны Ле-Мана. «Пятьдесят первый, последний круг!» Впервые за сутки у инженера дрогнул голос. За гулом трибун ты едва слышишь собственную Ferrari.'
+ ]
+};
+function story(car){
+ const [title,copy]=dossiers[car.id];
+ return `<div class="story"><p class="story-title">${title}</p><p class="story-copy">${copy}</p></div>`;
+}
+
 const featured=['499p','sti','aventador','quattro','r8','lp','supra','r34','s','g','i8','gt3','nsx'].map(id=>cars.find(v=>v.id===id));
 let fav=new Set,slide=0,sortAZ=false,cleanup=()=>{},page='';
 try{fav=new Set(JSON.parse(localStorage.apexCars||'[]').filter(id=>cars.some(c=>c.id===id)))}catch{}
@@ -77,7 +136,7 @@ function mercedesClasses(){
     <div><h2>${c.id.toUpperCase()}-Класс</h2>
     <div class="meta">${c.id==='s'?c.code:c.name} <i></i> ${c.type}</div></div>
     <span class="cta">${ico('cube')}Открыть в 3D</span>
-   </a>${heart(c)}
+   ${story(c)}</a>${heart(c)}
   </article>`).join('')}</div>`
 }
 function route(){
@@ -96,6 +155,7 @@ function route(){
   ${c.slug==='mercedes-benz'?mercedesClasses():cars.filter(v=>v.slug===c.slug).map(v=>`<article class="wide ${v.id}"><a href="#3d/${v.id}">${img(v)}</a><div class="detail">
   <div class="sub">${ico('cube')}${kind(v)} модель</div><a href="#3d/${v.id}"><h2>${v.name}</h2></a>
   <div class="meta">${v.code} <i></i> ${v.type}</div>
+  ${story(v)}
   <div class="btns">${open3d(v)}${heart(v)}</div></div></article>`).join('')}</section>`
  }else if(page==='3d'){
   title=c.brand+' '+c.name;
@@ -122,7 +182,7 @@ function results(){
 by('search').onclick=()=>{menu(false);term.value='';results();finder.showModal();term.focus()};
 term.oninput=results;term.onkeydown=e=>{if(e.key==='Enter')finder.querySelector('a')?.click()};
 finder.onclick=e=>{if(e.target===finder||e.target.closest('a'))finder.close()};
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!finder.open){e.preventDefault();by('search').click()}if(e.key==='Escape')menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')){e.preventDefault();by('search').click()}if(e.key==='Escape')menu(false)});
 document.addEventListener('click',e=>{
  const item=e.target.closest('a,button');
  if(!e.target.closest('#menu'))menu(false);

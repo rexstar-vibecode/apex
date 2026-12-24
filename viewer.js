@@ -7,12 +7,32 @@ function viewer(car){
  const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{'499p':'#df1321',gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319',quattro:'#dd1a20',sti:'#dd1a20',aventador:'#ff6507'}[id],id==='g'?'#61666f':'#24262b',(id==='r34'||id==='lp')?'#d5241d':aventador?'#82e020':sti?'#1950ce':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
  const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[(rally||ferrari)?'Красный':id==='g'?'Чёрный':id==='r34'?'Синий':id==='lp'?'Жёлтый':id==='r8'?'Серебристый':(aventador||id==='supra')?'Оранжевый':'Исходный цвет','Графитовый',(id==='r34'||id==='lp')?'Красный':aventador?'Лаймовый':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
  main.innerHTML=`<section class="viewer${sti?' quattro sti':rally?' quattro':''}">
- <div class="top wrap"><div>${crumbs(car.name,'brand/'+car.slug,car.brand)}<h1>${car.name}</h1><div class="sub">${kind(car)} модель · ${car.code}</div></div>${heart(car)}</div>
+ <div class="top wrap"><div>${crumbs(car.name,'brand/'+car.slug,car.brand)}<h1>${car.name}</h1><div class="model-meta">
+  <div class="sub"><span>${kind(car)} модель · </span>${car.code}</div>
+  <button type="button" class="read-story" id="read-story" aria-haspopup="dialog" aria-controls="dossier">Досье</button>
+ </div></div>${heart(car)}</div>
  <div class="stage"><div class="poster">${img(car)}</div><canvas id="car" tabindex="0" aria-label="Вращение машины мышью, касанием или клавишами со стрелками"></canvas>
  <div class="zooms"><button class="round" id="plus" aria-label="Приблизить">${ico('plus')}</button><button class="round" id="minus" aria-label="Отдалить">${ico('minus')}</button><button class="round" id="home" aria-label="Исходный ракурс" title="Исходный ракурс">${ico('reset')}</button></div></div>
  <div class="bottom"><div id="tools" hidden><div class="paints">${colors.map((v,i)=>`<button aria-label="${labels[i]}" title="${labels[i]}" id="paint${i}" style="--swatch:${v}" aria-pressed="${!rally&&i===0}"></button>`).join('')}</div>
  <div class="switches"><button id="spin" aria-pressed="false">${ico('play')}Вращать</button>${car.full?`<button id="lamps" aria-pressed="${rally}">${actionText(false)}</button>`:''}</div></div>
- <div id="hint" role="status">Загружаю 3D-модель…</div></div></section>`;
+ <div id="hint" role="status">Загружаю 3D-модель…</div></div></section>
+ <dialog id="dossier" aria-labelledby="dossier-name">
+  <div class="profile">
+   <div class="profile-photo">${img(car)}
+    <div class="profile-label">APEX <span>/</span> Досье</div>
+    <button id="dismiss" class="round" type="button" aria-label="Закрыть досье" autofocus>${ico('cross')}</button>
+   </div>
+   <div class="profile-body">
+    <div class="profile-brand">${car.brand} · ${car.code}</div>
+    <h2 id="dossier-name">${car.name}</h2>
+    ${story(car)}
+   </div>
+  </div>
+ </dialog>`;
+ const dossier=by('dossier');
+ by('read-story').onclick=()=>dossier.showModal();
+ by('dismiss').onclick=()=>dossier.close();
+ dossier.onclick=e=>{if(e.target===dossier)dossier.close()};
  const c=by('car'),spin=by('spin'),lamps=by('lamps'),hint=by('hint'),panel=by('tools'),wrap=main.firstChild;
  const ctrl=new AbortController(),signal=ctrl.signal;
  let stop=()=>{},raf=0,g;
