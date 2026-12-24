@@ -205,7 +205,7 @@ const PrintKit=(()=>{
   async function load(){
    failed=false;refresh();status.textContent='';save.textContent='Загрузка…';
    try{
-    const response=await fetch('print/'+id+'.bin'+(id==='nsx'?'?v=flush2':''));
+    const response=await fetch('print/'+id+'.bin'+(id==='nsx'?'?v=flush3':''));
     if(!response.ok)throw Error('fetch');
     body=bodyMesh(await response.arrayBuffer());
     save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Скачать STL · ZIP';
