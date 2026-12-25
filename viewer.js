@@ -4,7 +4,7 @@ function viewer(car){
  const rally=sti||id==='quattro',racePaint=sti?2:3,doors=aventador||id==='i8';
  const rearAction=ferrari||id==='g'||id==='r8',hasHood=id==='r34'||id==='supra',startDist=ferrari?7.68:aventador?7.52:sti?7.08:rally?7.27:hasHood?6.98:id==='s'?7.42:id==='g'?7.64:id==='i8'?7.16:6.91;
  const garage=(hasHood||aventador)?garageControls(id):null;
- const lampVersion=garage?'?v=garage1':id==='lp'?'?v=lp3':id==='nsx'?'?v=flush2':'';
+ const lampVersion=id==='supra'?'?v=steer1':garage?'?v=garage1':id==='lp'?'?v=lp3':id==='nsx'?'?v=flush2':'';
  const actionText=open=>ferrari?(open?'Вернуть кожух':'Снять кожух'):sti?'Ралли №3':rally?'Ралли №5':hasHood?(open?'Закрыть капот':'Открыть капот'):id==='s'?(open?'Выключить фары':'Включить фары'):id==='g'?(open?'Закрыть багажник':'Открыть багажник'):doors?(open?'Закрыть двери':'Открыть двери'):id==='r8'?(open?'Опустить спойлер':'Поднять спойлер'):(id==='nsx'||id==='lp')?(open?'Спрятать фары':'Поднять фары'):(open?'Закрыть DRS':'Открыть DRS');
  const colors=id==='s'?['#36557a','#0d0e10','#bdc3cc','#8d2335']:[{'499p':'#df1321',gt3:'#efefef',nsx:'#e91714',g:'#08090c',r34:'#1957d7',i8:'#ebeff7',supra:'#ff7320',r8:'#b6c3cf',lp:'#ffd319',quattro:'#dd1a20',sti:'#dd1a20',aventador:'#ff6507'}[id],id==='g'?'#61666f':'#24262b',(id==='r34'||id==='lp')?'#d5241d':aventador?'#82e020':sti?'#1950ce':id==='g'?'#234a88':'#1f66df',id==='gt3'?'#ffbf05':id==='i8'?'#dc2820':'#ebedf0'];
  const labels=id==='s'?['Тёмно-синий','Чёрный','Серебристый','Бордовый']:[(rally||ferrari)?'Красный':id==='g'?'Чёрный':id==='r34'?'Синий':id==='lp'?'Жёлтый':id==='r8'?'Серебристый':(aventador||id==='supra')?'Оранжевый':'Исходный цвет','Графитовый',(id==='r34'||id==='lp')?'Красный':aventador?'Лаймовый':'Синий',id==='gt3'?'Жёлтый':id==='i8'?'Красный':'Белый'];
@@ -360,7 +360,7 @@ function garageFrames(controls,id,wrap,panel,hint,canvas,signal){
   };
   const path=mode()!=='orbit'?'detail'+paint:s.engine&&s.doors?'both'+paint:
    (av?s.engine:s.doors)?'extra'+paint:'view'+paint+Number(s.doors||s.engine);
-  img.src='pics/'+id+'-'+path+'.webp';
+  img.src='pics/'+id+'-'+path+'.webp'+(id==='supra'?'?v=steer1':'');
  }
  bind(key=>{
   const previous=mode(),turnOn=!s[key];
