@@ -143,11 +143,45 @@ const PrintKit=(()=>{
   if(m===specs.i8||m===specs.aventador)return 'Двери закрыты и печатаются вместе с кузовом.';
   return '';
  }
- function kit(m,body,mm){
+ // Cross sections of each kit measured offline at 0.2 mm resolution.
+ // Each pair gives full volume / length³ and solid volume / length²
+ // (1.2 mm walls, 1 mm top and bottom, both axles solid). Interpolate
+ // normalized terms separately to preserve thin walls during scaling.
+ const lengths=[135,160,185,215,250,300,360,420];
+ const volumes={
+  "499p":[[0.04551174,1.62013],[0.04552696,1.66338],[0.04553833,1.69557],[0.04554868,1.7255],[0.04555775,1.75553],[0.04556718,1.78966],[0.04557514,1.82358],[0.04558088,1.85191]],
+  "aventador":[[0.0603956,1.57376],[0.06041125,1.60526],[0.06042293,1.6299],[0.06043356,1.65467],[0.06044288,1.67917],[0.06045255,1.70964],[0.06046073,1.74155],[0.06046662,1.77044]],
+  "g":[[0.1041604,2.40306],[0.10417584,2.44826],[0.10418737,2.48969],[0.10419786,2.52616],[0.10420707,2.56073],[0.10421662,2.60265],[0.10422469,2.64103],[0.10423051,2.67293]],
+  "gt3":[[0.07039731,1.74447],[0.07041546,1.78038],[0.07042899,1.80933],[0.07044128,1.83887],[0.07045205,1.86739],[0.07046322,1.90496],[0.07047264,1.94338],[0.07047943,1.97884]],
+  "i8":[[0.06983988,1.60185],[0.06985637,1.62957],[0.06986868,1.65282],[0.06987987,1.67742],[0.06988967,1.70202],[0.06989985,1.73003],[0.06990845,1.76252],[0.06991464,1.79241]],
+  "lp":[[0.06734902,1.90654],[0.06736836,1.94517],[0.06738276,1.97542],[0.06739584,2.00636],[0.06740729,2.0372],[0.06741916,2.07332],[0.06742917,2.1126],[0.06743638,2.14917]],
+  "nsx":[[0.06326785,1.56216],[0.0632874,1.59395],[0.06330196,1.62102],[0.06331517,1.64865],[0.06332674,1.67842],[0.06333873,1.71317],[0.06334885,1.75266],[0.06335613,1.7892]],
+  "quattro":[[0.08083959,2.07171],[0.08085768,2.11112],[0.08087117,2.14237],[0.08088342,2.17416],[0.08089416,2.20624],[0.08090529,2.24667],[0.08091468,2.28933],[0.08092145,2.32519]],
+  "r34":[[0.06754439,1.75409],[0.06756161,1.78589],[0.06757446,1.81742],[0.06758614,1.84337],[0.06759636,1.86803],[0.06760698,1.90458],[0.06761594,1.93904],[0.0676224,1.97143]],
+  "r8":[[0.07298367,1.81549],[0.07300244,1.84922],[0.07301643,1.87729],[0.07302912,1.90586],[0.07304024,1.93451],[0.07305177,1.97108],[0.0730615,2.01087],[0.07306851,2.04705]],
+  "s":[[0.06532349,1.60093],[0.06533871,1.63178],[0.06535008,1.65715],[0.06536043,1.67969],[0.0653695,1.70466],[0.06537893,1.73567],[0.06538689,1.766],[0.06539263,1.79408]],
+  "sti":[[0.0773609,1.83214],[0.07738005,1.86421],[0.07739432,1.89353],[0.07740727,1.91979],[0.0774186,1.95048],[0.07743036,1.98737],[0.07744027,2.02559],[0.07744742,2.05995]],
+  "supra":[[0.06567093,1.73753],[0.06568896,1.776],[0.06570241,1.8051],[0.06571463,1.83409],[0.06572532,1.86351],[0.06573642,1.89913],[0.06574578,1.93698],[0.06575253,1.97146]]
+ };
+ const densities={PLA:1.24,PETG:1.27,ABS:1.04};
+ function estimate(m,mm,material='PLA',infill=15){
+  const samples=volumes[Object.keys(specs).find(id=>specs[id]===m)];
+  const i=Math.max(1,lengths.findIndex(length=>length>=mm));
+  const t=(mm-lengths[i-1])/(lengths[i]-lengths[i-1]);
+  const mix=k=>samples[i-1][k]*(1-t)+samples[i][k]*t;
+  const full=mix(0)*mm**3,solid=mix(1)*mm**2;
+  return Math.round((solid+(full-solid)*infill/100)*densities[material]/1000);
+ }
+ function kit(m,body,mm,material='PLA',infill=15){
   const d=dimensions(m,mm);
   const guide=`APEX  /  ${m.name}
 Длина × ширина с зеркалами × высота в сборе ≈ ${fmt(mm,2)} × ${fmt(d.width)} × ${fmt(d.height)} мм
 Масштаб по длине модели ≈ 1:${fmt(m.ref/mm,2)}
+
+ПЛАСТИК
+Все 7 деталей без поддержек ≈ ${estimate(m,mm,material,infill)} г ${material} (плотность ${fmt(densities[material],2)} г/см³).
+Оценка для слоя 0,2 мм, 3 периметров по 0,4 мм и 5 сплошных слоёв сверху и снизу.
+Заполнение кузова и колёс ${infill}%, осей 100%. Задай эти настройки в слайсере. Проверь там же итоговый расход с поддержками и другими вспомогательными элементами.
 
 ПЕЧАТЬ
 Распакуй архив. Импортируй STL в миллиметрах, 100%. Для другого размера скачай новый комплект на сайте — так сохранятся зазоры.
@@ -157,7 +191,7 @@ const PrintKit=(()=>{
 04_axles — две оси. Печатай лёжа на плоской грани.
 Каждый файл печатай один раз. В файлах 02–04 уже по две детали.
 
-Начальные настройки для FDM: слой 0,16–0,2 мм, 3 периметра, заполнение кузова 12–18%, оси 100%. В слайсере проверь опоры под зеркалами, антикрылом и в арках. Заблокируй поддержки внутри каналов и гнёзд. Убери заусенцы, особенно с плоской стороны осей.
+В слайсере проверь опоры под зеркалами, антикрылом и в арках. Заблокируй поддержки внутри каналов и гнёзд. Убери заусенцы, особенно с плоской стороны осей.
 Сначала попробуй напечатать оси и одну пару колёс. Посадка зависит от калибровки принтера.
 Ось Ø${fmt(d.diameter,2)} × ${fmt(d.axle,2)} мм, гнездо Ø${fmt(d.diameter+.26,2)} мм глубиной ${fmt(d.depth,2)} мм. Номинальный зазор в канале по диаметру 0,65 мм.
 
@@ -193,6 +227,18 @@ const PrintKit=(()=>{
     <div id="kit-range"><span>13,5 см</span><span>${limit/10} см</span></div>
     <div class="kit-scales" role="group" aria-label="Масштаб по длине модели">${[32,24,18,12].map(n=>'<button data-scale="'+n+'">1:'+n+'</button>').join('')}</div>
     <div id="kit-dim" aria-live="polite"></div>
+    <details class="kit-plastic">
+     <summary>
+      <span class="kit-total"><span>Расход пластика</span><strong id="kit-grams" aria-live="polite" aria-atomic="true"></strong></span>
+      <span id="kit-profile"></span>
+     </summary>
+     <div class="kit-options">
+      <label>Пластик<select id="kit-material">${Object.keys(densities).map(k=>'<option>'+k+'</option>').join('')}</select></label>
+      <label>Заполнение<select id="kit-fill">${[5,10,12,15,18,20,25,30,40,50,60,70,80,90,100].map(n=>'<option value="'+n+'"'+(n===15?' selected':'')+'>'+n+'%</option>').join('')}</select></label>
+     </div>
+     <p>Оценка для всех 7 деталей при слое 0,2 мм, трёх периметрах по 0,4 мм и пяти сплошных слоях сверху и снизу. Оси сплошные.</p>
+     <p>Настройки для расчёта перенеси в слайсер вручную. Там же проверь расход с поддержками.</p>
+    </details>
     <details><summary>Как собрать машинку</summary>
      <p>В архиве кузов, две пары колёс, две оси и инструкция. ${pairNote(m)} Масштаб рассчитан по длине 3D-модели. Печатай в миллиметрах при 100%. Проверь размер стола и поддержки под арками, зеркалами и спойлером.</p>
      <p>Примерь детали без клея. Оси должны свободно вращаться в кузове. Приклей колёса только к концам осей. Зазоры могут потребовать подгонки под твой принтер.</p>
@@ -203,13 +249,19 @@ const PrintKit=(()=>{
   const el=q=>dlg.querySelector(q),cm=el('#kit-cm'),slider=el('#kit-mm'),dim=el('#kit-dim'),save=el('#kit-save'),status=el('#kit-status');
   const presets=dlg.querySelectorAll('[data-scale]');
   let body=null,mm,failed=false,valid=true;
+  const material=el('#kit-material'),infill=el('#kit-fill'),grams=el('#kit-grams'),profile=el('#kit-profile');
+  function showWeight(){
+   grams.textContent=valid?'≈ '+estimate(m,mm,material.value,+infill.value)+' г':'—';
+   profile.textContent=material.value+' · '+infill.value+'% · без поддержек';
+  }
+  material.onchange=infill.onchange=showWeight;
   function refresh(){save.disabled=!valid||(!body&&!failed)}
   function set(value,typing=false){
    valid=Number.isFinite(value)&&value>=135&&value<=limit;
    cm.setAttribute('aria-invalid',!valid);refresh();
    for(const b of presets)b.setAttribute('aria-pressed',valid&&Math.abs(m.ref/b.dataset.scale-value)<.0001);
-   if(!valid){dim.textContent='Укажи длину от 13,5 до '+limit/10+' см';return}
-   mm=value;
+   if(!valid){showWeight();dim.textContent='Укажи длину от 13,5 до '+limit/10+' см';return}
+   mm=value;showWeight();
    const d=dimensions(m,mm);
    if(!typing)cm.value=fmt(mm/10,3);
    slider.value=Math.round(mm);
@@ -245,7 +297,7 @@ const PrintKit=(()=>{
    if(failed)return load();
    if(!body||!valid)return;
    try{
-    const url=URL.createObjectURL(kit(m,body,mm)),link=document.createElement('a');
+    const url=URL.createObjectURL(kit(m,body,mm,material.value,+infill.value)),link=document.createElement('a');
     link.href=url;link.download='APEX-'+id+'-'+fmt(mm,2).replace(',','.')+'mm'+(['nsx','r34'].includes(id)?'-v2':'')+'.zip';
     dlg.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
