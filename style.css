@@ -224,7 +224,7 @@ dialog{background:#15161a;color:white;padding:0;border:1px solid #393a41;border-
 .print-btn{display:inline-flex;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid #ffffff47;border-radius:10px;font-size:.9rem;font-weight:700;background:#111217cb;backdrop-filter:blur(8px)}
 .print-btn svg{width:18px;height:18px;color:#ff574d}
 .print-btn:hover,.print-btn:focus-visible{background:#121319;border-color:var(--accent)}
-.grid .print-btn{position:absolute;top:13px;left:13px;border-radius:24px;padding:0 12px;font-size:.81rem}
+.grid .print-btn,.classes .print-btn{position:absolute;top:13px;left:13px;border-radius:24px;padding:0 12px;font-size:.81rem}
 .wide .btns{flex-wrap:wrap}
 .wide .print-btn{min-height:47px}
 body:has(#print-dialog[open]){overflow:hidden}
@@ -256,8 +256,8 @@ body:has(#print-dialog[open]){overflow:hidden}
 #kit-save:disabled{opacity:.55;cursor:default}
 #kit-status:not(:empty){margin-top:12px;font-size:.84rem;text-align:center;color:#ddd}
 @media(max-width:740px){
- .grid .print-btn{left:7px;top:7px;min-height:32px;font-size:.7rem;gap:5px;padding:0 9px}
- .grid .print-btn svg{width:15px}
+ .grid .print-btn,.classes .print-btn{left:7px;top:7px;min-height:32px;font-size:.7rem;gap:5px;padding:0 9px}
+ .grid .print-btn svg,.classes .print-btn svg{width:15px}
  .wide .btns:has(.print-btn){gap:8px}
  .wide .btns:has(.print-btn) .cta{font-size:.89rem;padding:0 13px;gap:6px}
  .wide .print-btn,.model-meta .print-btn{padding:0 10px;font-size:.81rem}

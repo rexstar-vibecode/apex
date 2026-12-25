@@ -350,7 +350,7 @@ function mercedesClasses(){
     <div><h2>${c.id.toUpperCase()}-Класс</h2>
     <div class="meta">${c.id==='s'?c.code:c.name} <i></i> ${c.type}</div></div>
     <span class="cta">${ico('cube')}Открыть в 3D</span>
-   </a>${story(c)}${heart(c)}
+   </a>${story(c)}${PrintKit.button(c)}${heart(c)}
   </article>`).join('')}</div>`
 }
 function route(){

@@ -5,7 +5,17 @@ const PrintKit=(()=>{
  const specs={
   r34:{name:'Nissan Skyline GT-R R34',ref:4600,length:4720.412,width:2134.335,height:1370.436,front:325,rear:325,spokes:6},
   supra:{name:'Toyota Supra Mk4',ref:4520,length:4620.366,width:2095.234,height:1315.687,front:322,rear:322,spokes:5},
-  nsx:{name:'Honda NSX 1990',ref:4430,length:4450.3535,width:2035.262,height:1175.687,front:295,rear:309,spokes:5}
+  nsx:{name:'Honda NSX 1990',ref:4430,length:4450.3535,width:2035.262,height:1175.687,front:295,rear:309,spokes:5},
+  'lp':{"name":"Lamborghini Countach LP 5000 QV","ref":4441,"length":4472.6245,"width":2233.422,"height":1270.716,"front":330,"rear":330,"spokes":5,"frontWidth":265,"rearWidth":335},
+  'r8':{"name":"Audi R8 V10","ref":4514,"length":4535.5566,"width":2286.011,"height":1251.376,"front":335,"rear":335,"spokes":10,"frontWidth":294,"rearWidth":309},
+  'sti':{"name":"Subaru Impreza WRX STI","ref":4463,"length":4493.3936,"width":2121.371,"height":1487.725,"front":315,"rear":315,"spokes":6,"frontWidth":248,"rearWidth":248},
+  'quattro':{"name":"Audi Sport quattro S1 E2","ref":4581,"length":4613.1587,"width":2107.442,"height":1431.724,"front":335,"rear":335,"spokes":12,"frontWidth":278,"rearWidth":278},
+  'gt3':{"name":"Porsche 911 GT3 RS","ref":4572,"length":4606.2925,"width":2149.342,"height":1445.713,"front":343,"rear":357,"spokes":10,"frontWidth":275,"rearWidth":294},
+  'aventador':{"name":"Lamborghini Aventador LP 700-4","ref":4904,"length":4935.4609,"width":2429.421,"height":1193.724,"front":347,"rear":347,"spokes":5,"frontWidth":337,"rearWidth":358},
+  'i8':{"name":"BMW i8","ref":4797,"length":4816.4463,"width":2261.436,"height":1319.724,"front":342,"rear":342,"spokes":5,"frontWidth":292,"rearWidth":302},
+  '499p':{"name":"Ferrari 499P","ref":4966,"length":4998.127,"width":2009.47,"height":1214.68,"front":341,"rear":341,"spokes":10,"frontWidth":302,"rearWidth":302},
+  's':{"name":"Mercedes-Benz S-Class 2023","ref":4971,"length":4998.4482,"width":2177.495,"height":1424.724,"front":339,"rear":339,"spokes":12,"frontWidth":245,"rearWidth":245},
+  'g':{"name":"Mercedes-Benz G 63 AMG","ref":4933,"length":4965.2769,"width":2333.726,"height":2009.02,"front":404,"rear":404,"spokes":8,"frontWidth":318,"rearWidth":318}
  };
  const printer='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.6h1.7"/></svg>';
  function button(c){
@@ -39,8 +49,8 @@ const PrintKit=(()=>{
    prev=row;
   }
  }
- function wheels(m,d,radius){
-  const mesh={p:[],f:[]},n=m.spokes*24,R=radius*d.s,W=241*d.s,H=d.diameter/2+.13;
+ function wheels(m,d,radius,width=241){
+  const mesh={p:[],f:[]},n=m.spokes*24,R=radius*d.s,W=width*d.s,H=d.diameter/2+.13;
   for(let k=0;k<2;k++){
    const ring=surface(mesh,n,(r,z,i)=>{
     const a=2*Math.PI*i/n;
@@ -55,7 +65,8 @@ const PrintKit=(()=>{
    ring(.93*R,W-.053*R);ring(.86*R,W-.042*R);
    ring(.78*R,W-.07*R);ring(.735*R,W-.07*R);
    ring(.71*R,W-.018*R);ring(.635*R,W-.018*R);
-   const spokes=i=>W-((i%24<=3||i%24>=21)?12:65)*d.s;
+   const edge=m===specs.lp?6:m.spokes>8?4:3;
+   const spokes=i=>W-((i%24<=edge||i%24>=24-edge)?12:65)*d.s;
    ring(.589*R,spokes);ring(.32*R,spokes);
    ring(.256*R,W-.048*R);ring(.17*R,W-.048*R);ring(.14*R,W);ring(0,W);
   }
@@ -120,17 +131,29 @@ const PrintKit=(()=>{
   return new Blob([...chunks,...records,end.buffer],{type:'application/zip'});
  }
  const fmt=(v,n=1)=>Number(v.toFixed(n)).toString().replace('.',',');
+ function pairNote(m){
+  if(m.front!==m.rear)return 'Задние колёса больше по диаметру.';
+  if(m.frontWidth!==m.rearWidth)return 'Задние колёса шире передних.';
+  return 'Обе пары одинаковые.';
+ }
+ function detailNote(m){
+  if(m===specs.lp||m===specs.nsx)return 'Фары закрыты и печатаются вместе с кузовом.';
+  if(m===specs.g)return 'Запаска на задней двери печатается вместе с кузовом.';
+  if([specs.gt3,specs.sti,specs.quattro,specs['499p']].includes(m))return 'Антикрыло печатается вместе с кузовом. Проверь поддержки под ним.';
+  if(m===specs.i8||m===specs.aventador)return 'Двери закрыты и печатаются вместе с кузовом.';
+  return '';
+ }
  function kit(m,body,mm){
   const d=dimensions(m,mm);
   const guide=`APEX  /  ${m.name}
 Длина × ширина с зеркалами × высота в сборе ≈ ${fmt(mm,2)} × ${fmt(d.width)} × ${fmt(d.height)} мм
-Масштаб по длине ≈ 1:${fmt(m.ref/mm,2)}
+Масштаб по длине модели ≈ 1:${fmt(m.ref/mm,2)}
 
 ПЕЧАТЬ
 Распакуй архив. Импортируй STL в миллиметрах, 100%. Для другого размера скачай новый комплект на сайте — так сохранятся зазоры.
-01_body — кузов, плоским днищем вниз.${m===specs.nsx?' Фары закрыты и объединены с кузовом (версия 2).':''} Проверь, что он помещается на стол.
+01_body — кузов, плоским днищем вниз. ${detailNote(m)} Проверь, что он помещается на стол.
 02_front — два передних колеса, дисками вверх.
-03_rear — два задних колеса, дисками вверх. ${m.front===m.rear?'Обе пары одинаковые.':'Задняя пара крупнее. Не перепутай их!'}
+03_rear — два задних колеса, дисками вверх. ${pairNote(m)}
 04_axles — две оси. Печатай лёжа на плоской грани.
 Каждый файл печатай один раз. В файлах 02–04 уже по две детали.
 
@@ -144,8 +167,8 @@ const PrintKit=(()=>{
 3. Сними колёса. Нанеси по маленькой капле подходящего для пластика клея на дно каждого гнезда. Снова надень колёса до упора, держи их параллельно. Не допускай попадания клея в каналы кузова.
 4. Повтори для второй оси. После полного высыхания клея проверь ход обеих пар на ровной поверхности.
 `;
-  return zip({'01_body.stl':stl(body,d.s),'02_front.stl':stl(wheels(m,d,m.front)),
-   '03_rear.stl':stl(wheels(m,d,m.rear)),'04_axles.stl':stl(axles(d)),
+  return zip({'01_body.stl':stl(body,d.s),'02_front.stl':stl(wheels(m,d,m.front,m.frontWidth)),
+   '03_rear.stl':stl(wheels(m,d,m.rear,m.rearWidth)),'04_axles.stl':stl(axles(d)),
    'Сборка.txt':new TextEncoder().encode('\uFEFF'+guide.replace(/\n/g,'\r\n'))});
  }
  // Interface
@@ -154,6 +177,8 @@ const PrintKit=(()=>{
  function open(id){
   const dlg=modal(),m=specs[id];
   if(!m||!dlg)return;
+  // Make every preset reachable, including 1:12 on the long bodies.
+  const limit=Math.max(400,10*Math.ceil(m.ref/120));
   dlg.innerHTML=`<div class="kit">
    <div class="kit-photo"><img src="print/${id}.webp${id==='nsx'?'?v=flush2':''}" width="900" height="430" alt="Модель в сборе">
     <span>${printer} 3D-печать</span>
@@ -162,14 +187,14 @@ const PrintKit=(()=>{
    <div class="kit-pane">
     <h2 id="kit-name">${m.name}</h2>
     <p>7 деталей · Колёса вращаются попарно</p>
-    ${id==='nsx'?'<p>Фары закрыты и печатаются вместе с кузовом.</p>':''}
+    ${detailNote(m)?'<p>'+detailNote(m)+'</p>':''}
     <div class="kit-size"><label for="kit-cm">Длина машинки</label><div><input id="kit-cm" aria-describedby="kit-range" inputmode="decimal" maxlength="7" autocomplete="off"> см</div></div>
-    <input type="range" min="135" max="400" step="1" id="kit-mm" aria-label="Длина в миллиметрах">
-    <div id="kit-range"><span>13,5 см</span><span>40 см</span></div>
-    <div class="kit-scales" role="group" aria-label="Масштаб по длине">${[32,24,18,12].map(n=>'<button data-scale="'+n+'">1:'+n+'</button>').join('')}</div>
+    <input type="range" min="135" max="${limit}" step="1" id="kit-mm" aria-label="Длина в миллиметрах">
+    <div id="kit-range"><span>13,5 см</span><span>${limit/10} см</span></div>
+    <div class="kit-scales" role="group" aria-label="Масштаб по длине модели">${[32,24,18,12].map(n=>'<button data-scale="'+n+'">1:'+n+'</button>').join('')}</div>
     <div id="kit-dim" aria-live="polite"></div>
     <details><summary>Как собрать машинку</summary>
-     <p>В архиве кузов, две пары колёс, две оси и инструкция. ${id==='nsx'?'У NSX задние колёса крупнее передних. ':''}Печатай в миллиметрах при 100%. Проверь размер стола и поддержки под арками, зеркалами и спойлером.</p>
+     <p>В архиве кузов, две пары колёс, две оси и инструкция. ${pairNote(m)} Масштаб рассчитан по длине 3D-модели. Печатай в миллиметрах при 100%. Проверь размер стола и поддержки под арками, зеркалами и спойлером.</p>
      <p>Примерь детали без клея. Оси должны свободно вращаться в кузове. Приклей колёса только к концам осей. Зазоры могут потребовать подгонки под твой принтер.</p>
     </details>
     <button type="button" class="cta" id="kit-save" disabled>Загрузка…</button>
@@ -180,10 +205,10 @@ const PrintKit=(()=>{
   let body=null,mm,failed=false,valid=true;
   function refresh(){save.disabled=!valid||(!body&&!failed)}
   function set(value,typing=false){
-   valid=Number.isFinite(value)&&value>=135&&value<=400;
+   valid=Number.isFinite(value)&&value>=135&&value<=limit;
    cm.setAttribute('aria-invalid',!valid);refresh();
    for(const b of presets)b.setAttribute('aria-pressed',valid&&Math.abs(m.ref/b.dataset.scale-value)<.0001);
-   if(!valid){dim.textContent='Укажи длину от 13,5 до 40 см';return}
+   if(!valid){dim.textContent='Укажи длину от 13,5 до '+limit/10+' см';return}
    mm=value;
    const d=dimensions(m,mm);
    if(!typing)cm.value=fmt(mm/10,3);
@@ -205,7 +230,7 @@ const PrintKit=(()=>{
   async function load(){
    failed=false;refresh();status.textContent='';save.textContent='Загрузка…';
    try{
-    const response=await fetch('print/'+id+'.bin'+(id==='nsx'?'?v=flush3':''));
+    const response=await fetch('print/'+id+'.bin'+(id==='nsx'?'?v=flush3':id==='r34'?'?v=bed2':''));
     if(!response.ok)throw Error('fetch');
     body=bodyMesh(await response.arrayBuffer());
     save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Скачать STL · ZIP';
@@ -221,7 +246,7 @@ const PrintKit=(()=>{
    if(!body||!valid)return;
    try{
     const url=URL.createObjectURL(kit(m,body,mm)),link=document.createElement('a');
-    link.href=url;link.download='APEX-'+id+'-'+fmt(mm,2).replace(',','.')+'mm'+(id==='nsx'?'-v2':'')+'.zip';
+    link.href=url;link.download='APEX-'+id+'-'+fmt(mm,2).replace(',','.')+'mm'+(['nsx','r34'].includes(id)?'-v2':'')+'.zip';
     dlg.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     status.textContent='Распакуй ZIP и открой «Сборка.txt».';
